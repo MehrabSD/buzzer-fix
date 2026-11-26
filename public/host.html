@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1f1b4d">
+  <title>Quiz buzzer host</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/host.css">
+  <script defer src="/js/clocksync.js"></script>
+  <script defer src="/js/connection.js"></script>
+  <script defer src="/js/sound.js"></script>
+  <script defer src="/js/host.js"></script>
+</head>
+<body class="host">
+
+  <header class="topbar">
+    <div class="q-state">
+      <h1 class="q-number" id="qNumber">Quiz buzzer</h1>
+      <span class="q-pill" id="qPill" data-state="idle">Connecting…</span>
+    </div>
+    <nav class="top-actions" aria-label="Screen">
+      <button class="btn btn-ghost" id="btnUndo" type="button" hidden>Undo <kbd>Z</kbd></button>
+      <button class="btn btn-ghost" id="btnSound" type="button" aria-pressed="true">Sound on</button>
+      <button class="btn btn-ghost" id="btnPresent" type="button">Present <kbd>F</kbd></button>
+      <button class="btn btn-ghost" id="btnSettings" type="button">Settings</button>
+    </nav>
+  </header>
+
+  <main class="layout">
+    <section class="board" aria-label="Current question">
+      <div class="stage" id="stage" data-mode="lobby">
+        <p class="stage-kicker" id="stageKicker"></p>
+        <div class="stage-main">
+          <p class="stage-name" id="stageName">Ready when you are</p>
+          <p class="stage-clock" id="stageClock"></p>
+        </div>
+        <div class="stage-bar" id="stageBarWrap" hidden><div class="stage-bar-fill" id="stageBar"></div></div>
+        <p class="stage-sub" id="stageSub"></p>
+      </div>
+
+      <div class="controls" id="controls">
+        <div class="controls-group">
+          <button class="btn btn-go" id="btnCorrect" type="button">Correct <kbd>C</kbd></button>
+          <button class="btn btn-stop" id="btnWrong" type="button">Wrong <kbd>W</kbd></button>
+          <button class="btn" id="btnPause" type="button">Pause <kbd>P</kbd></button>
+        </div>
+        <div class="controls-group">
+          <button class="btn" id="btnLock" type="button">Lock buzzers <kbd>L</kbd></button>
+          <button class="btn" id="btnEnd" type="button">End question <kbd>E</kbd></button>
+          <button class="btn btn-primary" id="btnNext" type="button">Next question <kbd>Space</kbd></button>
+        </div>
+      </div>
+
+      <ol class="queue" id="queue" aria-label="Buzz order"></ol>
+    </section>
+
+    <aside class="rail">
+      <section class="join" aria-labelledby="joinHeading">
+        <h2 id="joinHeading">Join on your phone</h2>
+        <div class="join-body">
+          <img class="join-qr" id="joinQr" alt="QR code with the join link" width="200" height="200">
+          <div class="join-text">
+            <p class="join-url" id="joinUrl"></p>
+            <p class="join-note" id="joinNote"></p>
+            <label class="join-pick" id="joinPickWrap" hidden>
+              <span>Network</span>
+              <select id="joinPick"></select>
+            </label>
+            <button class="btn" id="btnBigQr" type="button">Show big QR <kbd>Q</kbd></button>
+          </div>
+        </div>
+      </section>
+
+      <section class="teams" aria-labelledby="teamsHeading">
+        <h2 id="teamsHeading">Teams <span class="team-count" id="teamCount"></span></h2>
+        <ul class="team-list" id="teamList"></ul>
+        <p class="teams-empty" id="teamsEmpty">No teams yet. Players scan the QR code, type their team name and tap Join.</p>
+      </section>
+    </aside>
+  </main>
+
+  <ol class="scorestrip" id="scoreStrip" aria-label="Scores"></ol>
+
+  <p class="toast" id="toast" role="status" hidden></p>
+  <p class="sound-hint" id="soundHint" hidden>Click anywhere on this page to turn the sound on</p>
+
+  <div class="overlay bigqr" id="bigQr" hidden>
+    <div class="bigqr-inner">
+      <p class="bigqr-title">Scan to join the quiz</p>
+      <img class="bigqr-img" id="bigQrImg" alt="QR code with the join link">
+      <p class="bigqr-url" id="bigQrUrl"></p>
+      <p class="bigqr-count" id="bigQrCount"></p>
+      <button class="btn btn-primary" id="btnCloseQr" type="button">Done <kbd>Esc</kbd></button>
+    </div>
+  </div>
+
+  <div class="overlay lockscreen" id="lockScreen" hidden>
+    <form class="lock-form" id="lockForm">
+      <h2>Host password</h2>
+      <p>It is shown in the window where the server is running, next to “Host password”.</p>
+      <input id="lockInput" type="password" autocomplete="off" aria-label="Host password">
+      <p class="lock-error" id="lockError" hidden>That password didn’t work. Check it and try again.</p>
+      <button class="btn btn-primary" type="submit">Open the host screen</button>
+    </form>
+  </div>
+
+  <dialog class="dialog" id="settings" aria-labelledby="settingsTitle">
+    <form method="dialog" class="settings">
+      <h2 id="settingsTitle">Settings</h2>
+
+      <fieldset>
+        <legend>Answering</legend>
+        <label class="row">
+          <span>Time to answer</span>
+          <span class="with-unit"><input type="number" id="setAnswer" min="0" max="600" step="1" inputmode="numeric"> seconds</span>
+        </label>
+        <p class="hint">0 means no time limit.</p>
+        <label class="check"><input type="checkbox" id="setAutoPass"> When time runs out, pass the question to the next team</label>
+        <label class="row">
+          <span>Pressing too early</span>
+          <select id="setEarly">
+            <option value="0">No penalty</option>
+            <option value="250">Locked out for 0.25 s</option>
+            <option value="500">Locked out for 0.5 s</option>
+            <option value="1000">Locked out for 1 s</option>
+          </select>
+        </label>
+        <p class="hint">Applies to a team that presses while the buzzers are locked, so tapping again and again before they open doesn’t pay off.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Points</legend>
+        <label class="row"><span>Correct answer</span><input type="number" id="setPtsCorrect" step="1"></label>
+        <label class="row"><span>Correct steal</span><input type="number" id="setPtsSteal" step="1"></label>
+        <label class="row"><span>Wrong answer or time up</span><input type="number" id="setPtsWrong" step="1"></label>
+        <p class="hint">Use a negative number for a penalty.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Teams</legend>
+        <label class="check"><input type="checkbox" id="setMulti"> Teams can use more than one phone</label>
+        <p class="hint">The team’s earliest press counts. Turn this off for one buzzer per team.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>This screen</legend>
+        <label class="check"><input type="checkbox" id="setLight"> Light background, for bright rooms</label>
+        <label class="check"><input type="checkbox" id="setDetails"> Show timing details in the queue</label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Another host laptop</legend>
+        <p class="hint">Open this link on another laptop to run or show the game from there. Don’t show it to players.</p>
+        <button class="btn" type="button" id="btnCohost">Show the link</button>
+        <div class="cohost" id="cohost" hidden>
+          <img id="cohostQr" alt="QR code with the co-host link" width="150" height="150">
+          <code id="cohostUrl"></code>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Start over</legend>
+        <div class="danger-row">
+          <button class="btn" type="button" id="btnResetScores">Reset scores</button>
+          <button class="btn" type="button" id="btnNewGame">New game</button>
+        </div>
+        <p class="hint">New game removes every team and sends their phones back to the join screen.</p>
+      </fieldset>
+
+      <div class="dialog-foot"><button class="btn btn-primary" value="close">Done</button></div>
+    </form>
+  </dialog>
+
+</body>
+</html>

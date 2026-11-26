@@ -1,0 +1,29 @@
+{
+  "name": "quiz-buzzer",
+  "version": "1.0.0",
+  "description": "Lag-compensated quiz buzzer: teams buzz on their phones, the host laptop ranks them by the moment the screen was touched and runs the answer queue with steals.",
+  "main": "server.js",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "host": "node server.js --open",
+    "online": "node server.js --open --tunnel",
+    "test": "node --test test/*.test.js",
+    "simulate": "node scripts/simulate.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "quiz",
+    "buzzer",
+    "websocket",
+    "clock-sync",
+    "lag-compensation"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "qrcode-generator": "^2.0.4",
+    "ws": "^8.23.0"
+  }
+}

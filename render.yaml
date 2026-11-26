@@ -1,0 +1,17 @@
+# Optional: a permanent internet address on Render's free plan.
+# Render dashboard > New > Blueprint > choose this repository. Then open
+# https://<your-app>.onrender.com/host and enter the host password, which is the HOST_KEY value
+# under Environment in the Render dashboard (it is also printed in the service's logs).
+# Free services sleep after 15 minutes without visitors; the first visit then takes about a minute.
+services:
+  - type: web
+    name: quiz-buzzer
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm ci --omit=dev
+    startCommand: node server.js
+    healthCheckPath: /healthz
+    envVars:
+      - key: HOST_KEY
+        generateValue: true

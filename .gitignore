@@ -1,0 +1,6 @@
+node_modules/
+data/
+*.log
+cloudflared.exe
+.DS_Store
+Thumbs.db

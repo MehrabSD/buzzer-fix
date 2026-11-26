@@ -1,0 +1,127 @@
+/* Shared tokens and basics for the phone page and the host screen.
+   The look borrows from quiz lockout consoles: a deep indigo stage, and a coloured light per state. */
+
+@font-face {
+  font-family: 'Shoulders';
+  src: url('../fonts/big-shoulders-display.woff2') format('woff2-variations'),
+       url('../fonts/big-shoulders-display.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* stage */
+  --stage: #1f1b4d;
+  --stage-deep: #15123a;
+  --stage-lift: #2a2566;
+  --wire: #3b3583;
+  --chalk: #f4f1ff;
+  --dim: #aaa4da;
+
+  /* signal lights, one meaning each */
+  --dome: #ff4b3e;       /* buzzers live */
+  --dome-deep: #b8231a;
+  --amber: #ffb020;      /* answering now */
+  --amber-deep: #c27a00;
+  --queue: #6f8bff;      /* waiting in the queue */
+  --go: #2bd47d;         /* correct */
+  --stop: #ff6b6b;       /* wrong or out */
+  --ink: #17143a;        /* dark text on lit backgrounds */
+
+  --font-display: 'Shoulders', 'Arial Narrow', 'Roboto Condensed', 'Helvetica Neue', sans-serif;
+  --font-text: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Helvetica Neue', Arial, sans-serif;
+
+  --radius-s: 6px;
+  --radius-m: 12px;
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--stage);
+  color: var(--chalk);
+  font-family: var(--font-text);
+  font-size: 16px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+[hidden] { display: none !important; }
+
+h1, h2, h3, p { margin: 0; }
+
+button, input, select { font: inherit; color: inherit; }
+
+:focus-visible {
+  outline: 3px solid var(--amber);
+  outline-offset: 3px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55em;
+  min-height: 44px;
+  padding: 0.55em 1.1em;
+  border: 2px solid var(--wire);
+  border-radius: var(--radius-s);
+  background: var(--stage-lift);
+  color: var(--chalk);
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+.btn:hover:not(:disabled) { border-color: var(--dim); }
+.btn:active:not(:disabled) { transform: translateY(1px); }
+.btn:disabled { opacity: 0.38; cursor: not-allowed; }
+.btn-primary { background: var(--chalk); border-color: var(--chalk); color: var(--ink); }
+.btn-primary:hover:not(:disabled) { border-color: var(--amber); }
+.btn-go { background: var(--go); border-color: var(--go); color: var(--ink); }
+.btn-stop { background: var(--stop); border-color: var(--stop); color: var(--ink); }
+.btn-ghost { background: transparent; }
+.btn.is-confirming { background: var(--amber); border-color: var(--amber); color: var(--ink); }
+
+kbd {
+  font: inherit;
+  font-size: 0.78em;
+  font-weight: 700;
+  padding: 0.05em 0.45em;
+  border-radius: 4px;
+  border: 1px solid currentColor;
+  opacity: 0.7;
+}
+
+.link-btn {
+  background: none;
+  border: 0;
+  padding: 0.4em 0;
+  color: var(--dim);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+input[type='text'], input[type='number'], input[type='password'], input:not([type]), select {
+  min-height: 44px;
+  padding: 0.5em 0.75em;
+  border: 2px solid var(--wire);
+  border-radius: var(--radius-s);
+  background: var(--stage-deep);
+  color: var(--chalk);
+}
+input:focus-visible, select:focus-visible { outline-offset: 0; border-color: var(--amber); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
