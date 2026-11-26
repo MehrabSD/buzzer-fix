@@ -15,7 +15,7 @@ Wi-Fi.
 ## Start it on the host laptop
 
 1. **Get the files.** On GitHub press **Code > Download ZIP** and unzip it (right-click > Extract all),
-   or run `git clone https://github.com/MehrabSD/quiz-buzzer.git`.
+   or run `git clone https://github.com/MehrabSD/buzzer-fix.git`.
 2. **Windows:** double-click **`start-windows.bat`**.
    Mac or Linux: run `./start-mac-linux.sh` in a terminal.
    - It needs [Node.js](https://nodejs.org) (the LTS version). If it is missing, the Windows script
